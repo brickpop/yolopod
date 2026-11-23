@@ -222,23 +222,24 @@ PCODEX_ARGS="-v $SSH_AUTH_SOCK:/ssh-agent:z -e SSH_AUTH_SOCK=/ssh-agent" pcodex
 
 ## What's in the image
 
-One image, `localhost/yolopod`, built from `node:26-slim`. Everything is on `PATH`, so
+One image, `localhost/yolopod`, built on `debian:trixie-slim`. Everything is on `PATH`, so
 the harness can reach for any of it:
 
 | | |
 |---|---|
 | **Claude Code** | claude |
-| **Codex** | codex (ships its own `rg`) |
-| **Python** | python3, pip, venv — Debian's; plus `uv` / `uvx` |
-| **Node** | node, npm — from the base image |
+| **Codex** | codex |
+| **Python** | python3, venv — Debian's; plus `uv` / `uvx` |
+| **Node** | node, npm — from the official `node:26-slim` image |
 | **Bun** | bun |
 | **Deno** | deno |
-| **Foundry** | forge, cast, anvil, chisel |
+| **Foundry** | forge, cast, anvil, chisel (no `foundryup`: rebuild to update) |
 | **Go** | go, with `GOPATH=/home/node/go` |
-| **Shell tools** | git, openssh, curl, jq, make, unzip, fzf, vim, less, ps, just, wiki |
+| **Shell tools** | git, openssh, curl, jq, make, unzip, fzf, rg, nano, less, ps, just, wiki |
 
-Debian refuses a global `pip install` (PEP 668); use `uv` (`uv run`, `uv tool install`,
-`uvx`) or a venv. Tools installed with `uv tool install` land in `~/.local/bin`, which is
+There is no system `pip`: Debian refuses a global `pip install` anyway (PEP 668). Use `uv`
+(`uv run`, `uv pip`, `uv tool install`, `uvx`) or a venv (`python3 -m venv .venv` brings
+its own pip). Tools installed with `uv tool install` land in `~/.local/bin`, which is
 on `PATH`, but like everything else outside the mounts they are gone when the container
 exits.
 
@@ -255,6 +256,11 @@ pclaude --pclaude-build --build-arg GO_VERSION=1.24.5 --build-arg UV_VERSION=0.9
 Updates the harnesses install inside a running container are lost when it exits. Run
 `pclaude --pclaude-update` now and then to bake in the current releases. The harnesses
 install last in the `Containerfile`, one layer each, so bumping one reuses everything above.
+
+The image is mostly the harnesses themselves (Claude Code and Codex are ~380 MB each) and
+the toolchains. To keep the rest lean, the `Containerfile` downloads, unpacks and strips
+prebuilt tools in build stages and copies only the result into the final image, and every
+layer removes its own caches.
 
 ## Development
 

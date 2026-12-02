@@ -253,7 +253,8 @@ pclaude --pclaude-build --build-arg CODEX_VERSION=0.167.0
 pclaude --pclaude-build --build-arg GO_VERSION=1.24.5 --build-arg UV_VERSION=0.9.0
 ```
 
-Updates the harnesses install inside a running container are lost when it exits. Run
+Updates the harnesses install inside a running container are lost when it exits, so the
+image sets `DISABLE_AUTOUPDATER=1` to keep Claude Code from downloading them at all. Run
 `pclaude --pclaude-update` now and then to bake in the current releases. The harnesses
 install last in the `Containerfile`, one layer each, so bumping one reuses everything above.
 

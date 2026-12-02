@@ -118,6 +118,9 @@ RUN npm install -g @openai/codex@${CODEX_VERSION} \
   && rm -rf ~/.npm
 
 # Its postinstall puts the native binary in place; npm only runs it when allowed.
+# Self-updates would only download into a container that is discarded on exit; the image
+# is updated by rebuilding it (--pclaude-update).
+ENV DISABLE_AUTOUPDATER=1
 ARG CLAUDE_CODE_VERSION=latest
 RUN npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
   && rm -rf ~/.npm
